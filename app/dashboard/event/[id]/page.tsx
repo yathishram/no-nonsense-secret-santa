@@ -23,15 +23,25 @@ export default function EventDetailPage() {
   const [participants, setParticipants] = useState<Participant[]>([])
   const [loading, setLoading] = useState(true)
   const [assigning, setAssigning] = useState(false)
+  const [eventId, setEventId] = useState<string | null>(null)
   const router = useRouter()
   const params = useParams()
-  const eventId = params.id as string
 
   useEffect(() => {
-    loadEventData()
+    if (params.id) {
+      setEventId(params.id as string)
+    }
+  }, [params])
+
+  useEffect(() => {
+    if (eventId) {
+      loadEventData()
+    }
   }, [eventId])
 
   const loadEventData = async () => {
+    if (!eventId) return
+
     const { data: { user } } = await supabase.auth.getUser()
 
     if (!user) {
@@ -67,6 +77,7 @@ export default function EventDetailPage() {
   }
 
   const copyLink = () => {
+    if (!eventId) return
     const link = `${process.env.NEXT_PUBLIC_APP_URL}/join/${eventId}`
     navigator.clipboard.writeText(link)
     alert('Link copied to clipboard!')
@@ -86,6 +97,7 @@ export default function EventDetailPage() {
   }
 
   const triggerAssignment = async () => {
+    if (!eventId) return
     if (!confirm('This will create random assignments and send emails to all participants. Continue?')) {
       return
     }
@@ -125,7 +137,7 @@ export default function EventDetailPage() {
     )
   }
 
-  if (!event) return null
+  if (!event || !eventId) return null
 
   const shareUrl = `${process.env.NEXT_PUBLIC_APP_URL}/join/${eventId}`
 

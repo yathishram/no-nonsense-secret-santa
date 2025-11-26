@@ -19,14 +19,24 @@ export default function JoinEventPage() {
   const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false)
   const [eventLoading, setEventLoading] = useState(true)
+  const [eventId, setEventId] = useState<string | null>(null)
   const params = useParams()
-  const eventId = params.id as string
 
   useEffect(() => {
-    loadEvent()
+    if (params.id) {
+      setEventId(params.id as string)
+    }
+  }, [params])
+
+  useEffect(() => {
+    if (eventId) {
+      loadEvent()
+    }
   }, [eventId])
 
   const loadEvent = async () => {
+    if (!eventId) return
+
     const { data, error } = await supabase
       .from('events')
       .select('*')
@@ -53,6 +63,12 @@ export default function JoinEventPage() {
     e.preventDefault()
     setError('')
     setLoading(true)
+
+    if (!eventId) {
+      setError('Invalid event ID')
+      setLoading(false)
+      return
+    }
 
     const { error: insertError } = await supabase
       .from('participants')
